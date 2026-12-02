@@ -30,3 +30,16 @@ class Person:
     def __str__(self):
         """Return a readable string representation of the person."""
         return f"{self.__name}'s birthday is {self.__birthday}."
+
+class VIPContact(Person):
+    """Represent a VIP contact extending Person with extra notes."""
+
+    def __init__(self, name, birthday, notes=""):
+        """Initialize a VIPContact using Person.__init__ and store notes."""
+        super().__init__(name, birthday)
+        self.notes = notes
+
+    def __str__(self):
+        """Return person birthday string plus VIP notes."""
+        base_str = super().__str__()
+        return f"{base_str}  Notes: {self.notes}"
