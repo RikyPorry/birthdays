@@ -17,3 +17,8 @@ Code is taken from the nice [practice Python](https://www.practicepython.org/) w
 This is an edit to README.
 Test push RikyPorry
 Aggiornamento per chiusura issue
+
+## Running Unit Tests
+
+Run the test suite from the project root directory using Python's `unittest` discovery:
+```python -m unittest discover -s tests -v```
