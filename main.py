@@ -1,53 +1,63 @@
-"""Command-line interface using argparse and dynamic choices from birthdays.csv."""
+"""Object-oriented CLI application to look up contacts from birthdays.csv."""
 
 import argparse
 
-from bdpackage.bdmodule import get_birthdays, return_birthday
+from bdpackage.registry import BirthdayRegistry
+
+CSV_PATH = "birthdays.csv"
 
 
-def get_name_choices():
-    """Extract sorted unique first names and last names from get_birthdays()."""
-    birthdays = get_birthdays()
-    firstnames = set()
-    lastnames = set()
+def get_choices_from_registry(registry):
+    """Extract valid first names and last names from registry contacts."""
+    firstnames = []
+    lastnames = []
 
-    for full_name in birthdays:
-        parts = full_name.strip().split()
+    for contact in registry.contacts:
+        parts = contact.get_name().split()
         if len(parts) >= 2:
-            firstnames.add(parts[0])
-            lastnames.add(" ".join(parts[1:]))
-        elif len(parts) == 1:
-            firstnames.add(parts[0])
+            first = parts[0]
+            last = " ".join(parts[1:])
+            if first not in firstnames:
+                firstnames.append(first)
+            if last not in lastnames:
+                lastnames.append(last)
 
-    return sorted(firstnames), sorted(lastnames)
+    return firstnames, lastnames
 
 
-def parse_args(firstname_choices, lastname_choices):
-    """Parse and return command-line arguments using dynamic choices."""
+def parse_args(valid_firstnames, valid_lastnames):
+    """Parse required --firstname and --lastname CLI arguments."""
     parser = argparse.ArgumentParser(
-        description="Look up a person's birthday by first name and last name."
+        description="Look up a contact's birthday from the registry."
     )
     parser.add_argument(
         "--firstname",
         required=True,
-        choices=firstname_choices,
-        help="Provide your first name (e.g., --firstname Albert)",
+        choices=valid_firstnames,
+        help="Specify the first name of the contact (e.g., --firstname Albert)",
     )
     parser.add_argument(
         "--lastname",
         required=True,
-        choices=lastname_choices,
-        help="Provide your last name (e.g., --lastname Einstein)",
+        choices=valid_lastnames,
+        help="Specify the last name of the contact (e.g., --lastname Einstein)",
     )
     return parser.parse_args()
 
 
 def main():
-    """Run the birthday lookup using dynamically loaded choices."""
-    firstname_choices, lastname_choices = get_name_choices()
-    args = parse_args(firstname_choices, lastname_choices)
-    full_name = f"{args.firstname} {args.lastname}"
-    return_birthday(full_name)
+    """Run the CLI birthday lookup using BirthdayRegistry."""
+    registry = BirthdayRegistry.from_csv(CSV_PATH)
+    valid_firstnames, valid_lastnames = get_choices_from_registry(registry)
+    args = parse_args(valid_firstnames, valid_lastnames)
+
+    target_name = f"{args.firstname} {args.lastname}"
+    for contact in registry.contacts:
+        if contact.get_name() == target_name:
+            print(contact)
+            return
+
+    print(f"Sadly, we don't have {target_name}'s birthday.")
 
 
 if __name__ == "__main__":
